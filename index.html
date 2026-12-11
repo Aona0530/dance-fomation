@@ -1035,8 +1035,6 @@
     '{0} copy': '{0} のコピー',
     // stage
     'Editing — {0} ({1} of {2})': '編集中 — {0}（{1} / {2}）',
-    'Preview — {0} ({1} of {2})': 'プレビュー — {0}（{1} / {2}）',
-    'click a formation to edit it': 'フォーメーションをクリックすると編集できます',
     'drag dots to place dancers': '丸をドラッグして立ち位置を決めます',
     // exported pictures and video
     '#{0} of {1}   ·   in {2} counts   ·   {3} bpm': '{0} / {1}   ·   {2}拍で移動   ·   {3} bpm',
@@ -1169,7 +1167,7 @@
       showLabels:true,
       showPhoto:true,
       isPlaying:false,
-      preview:false,
+      inMotion:false,
       moveMode:'vfast',
       moveSeconds:0.15,
       time:0,
@@ -1310,7 +1308,7 @@
     if (!videoDur) state.videoMeta = data.videoMeta || null;
     ensureDurations();
     localizeAutoNames();
-    state.preview = false;
+    state.inMotion = false;
     state.displayPositions = null;
     state.time = 0;
     bpmInput.value = state.bpm;
@@ -1541,7 +1539,7 @@
     // floor
     svg.appendChild(svgEl('rect',{x:0,y:0,width:STAGE_W,height:STAGE_H,fill:'var(--floor)'}));
 
-    if (state.showPhoto && !state.preview && activeFormation().image){
+    if (state.showPhoto && !state.inMotion && activeFormation().image){
       svg.appendChild(svgEl('image',{
         x:0,y:0,width:STAGE_W,height:STAGE_H,
         href:activeFormation().image,
@@ -1566,11 +1564,11 @@
     // proscenium arc hint (downstage edge)
     svg.appendChild(svgEl('line',{x1:0,y1:14,x2:STAGE_W,y2:14,stroke:'var(--floor-line-strong)','stroke-width':2}));
 
-    var positions = (state.preview && state.displayPositions) ? state.displayPositions : activeFormation().positions;
+    var positions = (state.inMotion && state.displayPositions) ? state.displayPositions : activeFormation().positions;
 
     state.dancers.forEach(function(d){
       var p = positions[d.id] || {x:STAGE_W/2,y:STAGE_H/2};
-      var g = svgEl('g',{class:'dancer-dot', 'data-id':d.id, transform:'translate('+p.x+','+p.y+')', cursor: state.preview ? 'default' : 'grab'});
+      var g = svgEl('g',{class:'dancer-dot', 'data-id':d.id, transform:'translate('+p.x+','+p.y+')', cursor:'grab'});
 
       var glow = svgEl('circle',{r:DOT_R+6, fill:d.color, opacity:'0.18'});
       var circle = svgEl('circle',{r:DOT_R, fill:d.color, stroke:'rgba(0,0,0,0.35)', 'stroke-width':2});
@@ -1587,28 +1585,33 @@
         g.appendChild(label);
       }
 
-      if (!state.preview){
-        g.addEventListener('pointerdown', function(ev){
-          dragId = d.id;
-          g.setPointerCapture(ev.pointerId);
-          g.style.cursor='grabbing';
-        });
-        g.addEventListener('pointermove', function(ev){
-          if (dragId !== d.id) return;
-          var loc = pointFromEvent(ev);
-          activeFormation().positions[d.id] = {x:loc.x, y:loc.y};
-          g.setAttribute('transform','translate('+loc.x+','+loc.y+')');
-        });
-        var endDrag = function(ev){
-          if (dragId !== d.id) return;
-          dragId = null;
-          g.style.cursor='grab';
-          renderFilmstrip();
-          scheduleSave();
-        };
-        g.addEventListener('pointerup', endDrag);
-        g.addEventListener('pointercancel', endDrag);
-      }
+      g.addEventListener('pointerdown', function(ev){
+        if (exporter) return;
+        var dot = g;
+        if (state.inMotion){
+          // grabbing a dancer during playback stops it; the stage is redrawn, so pick up the new dot
+          stopPlayback();
+          dot = svg.querySelector('.dancer-dot[data-id="'+d.id+'"]');
+        }
+        dragId = d.id;
+        dot.setPointerCapture(ev.pointerId);
+        dot.style.cursor='grabbing';
+      });
+      g.addEventListener('pointermove', function(ev){
+        if (dragId !== d.id) return;
+        var loc = pointFromEvent(ev);
+        activeFormation().positions[d.id] = {x:loc.x, y:loc.y};
+        g.setAttribute('transform','translate('+loc.x+','+loc.y+')');
+      });
+      var endDrag = function(){
+        if (dragId !== d.id) return;
+        dragId = null;
+        g.style.cursor='grab';
+        renderFilmstrip();
+        scheduleSave();
+      };
+      g.addEventListener('pointerup', endDrag);
+      g.addEventListener('pointercancel', endDrag);
 
       svg.appendChild(g);
     });
@@ -1915,8 +1918,8 @@
 
   function updateStageLabel(){
     var idx = activeIndex();
-    stageLabel.textContent = t(state.preview ? 'Preview — {0} ({1} of {2})' : 'Editing — {0} ({1} of {2})', activeFormation().name, idx+1, state.formations.length);
-    stageHint.textContent = t(state.preview ? 'click a formation to edit it' : 'drag dots to place dancers');
+    stageLabel.textContent = t('Editing — {0} ({1} of {2})', activeFormation().name, idx+1, state.formations.length);
+    stageHint.textContent = t('drag dots to place dancers');
   }
 
   /* ---------------- formation ops ---------------- */
@@ -1955,7 +1958,7 @@
       var newIdx = Math.max(0, idx-1);
       state.activeFormationId = state.formations[newIdx].id;
     }
-    state.preview = false;
+    state.inMotion = false;
     state.displayPositions = null;
     state.time = clamp(state.time, 0, timelineEnd());
     renderAll();
@@ -2260,9 +2263,13 @@
       setTime(timeFromEvent(e));
     });
     el.addEventListener('pointermove', function(e){
-      if (scrubbing) setTime(timeFromEvent(e));
+      if (scrubbing) setTime(timeFromEvent(e), true);
     });
-    var end = function(){ scrubbing = false; };
+    var end = function(){
+      if (!scrubbing) return;
+      scrubbing = false;
+      if (!state.isPlaying) showEditable();
+    };
     el.addEventListener('pointerup', end);
     el.addEventListener('pointercancel', end);
   }
@@ -2311,7 +2318,7 @@
     segs.forEach(function(s){ if (s.f.id === id) seg = s; });
     if (!seg) return;
     state.activeFormationId = id;
-    state.preview = false;
+    state.inMotion = false;
     state.displayPositions = null;
     if (state.time < seg.start || state.time >= seg.end){
       state.time = seg.start;
@@ -2324,20 +2331,34 @@
     updateTimeLabel();
   }
 
-  function setTime(t){
+  // The stage only shows dancers mid-move (inMotion) during playback or while the playhead is being dragged.
+  // At rest it shows the formation under the playhead, ready to edit.
+  function showEditable(){
+    var segs = layoutSegs();
+    state.activeFormationId = segs[segIndexAt(state.time, segs)].f.id;
+    state.inMotion = false;
+    state.displayPositions = null;
+    renderStage();
+    refreshActiveClasses();
+    updateStageLabel();
+    updatePlayhead();
+    updateTimeLabel();
+  }
+
+  function setTime(t, moving){
     state.time = clamp(t, 0, timelineEnd());
-    if (!state.preview){
-      state.preview = true;
+    seekVideo(state.time);
+    if (!moving && !state.isPlaying){ showEditable(); return; }
+    if (!state.inMotion){
+      state.inMotion = true;
       state.displayPositions = positionsAt(state.time);
       renderStage();
-      updateStageLabel();
     }
-    seekVideo(state.time);
     applyTime();
   }
 
   function applyTime(){
-    if (state.preview){
+    if (state.inMotion){
       state.displayPositions = positionsAt(state.time);
       updateDotPositionsOnly();
       var segs = layoutSegs();
@@ -2504,7 +2525,7 @@
     var total = timelineEnd();
     if (state.time >= total - 0.02) state.time = 0;
     state.isPlaying = true;
-    state.preview = true;
+    state.inMotion = true;
     state.displayPositions = positionsAt(state.time);
     setPlayingUI(true);
     seekVideo(state.time);
@@ -2553,7 +2574,7 @@
     rafId = null;
     if (videoDur > 0) videoEl.pause();
     setPlayingUI(false);
-    refreshActiveClasses();
+    showEditable();
     if (exporter) finishExport();
   }
 
@@ -2781,7 +2802,7 @@
   }
   function applyMoveChange(){
     layoutClips();
-    if (state.preview) applyTime();
+    if (state.inMotion) applyTime();
     scheduleSave();
   }
   moveSelect.addEventListener('change', function(){
