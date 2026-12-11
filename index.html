@@ -1125,7 +1125,9 @@
     scheduleSave();
   }
 
-  var STAGE_W = 900, STAGE_H = 540, MARGIN = 26, DOT_R = 16;
+  var STAGE_W = 900, STAGE_H = 540, MARGIN = 26, DOT_R = 22;
+  var MARGIN_BACK = 40;        // room for the name under a dancer in the back row
+  var INITIAL_SIZE = 15, NAME_SIZE = 13; // text in and under a dot
   var GRID_UNIT = 90;
   var POSITION_STEP = GRID_UNIT * 0.25; // snap dancer positions to quarter-grid increments
   var PALETTE = ['#E8A33D','#5AA9A3','#C97B84','#7C9CDE','#9BC46A','#D18FD1','#E0785A','#6FB4D6','#D6B25A','#8FA6E0'];
@@ -1422,13 +1424,13 @@
       ctx.strokeStyle = 'rgba(0,0,0,0.35)';
       ctx.stroke();
       ctx.fillStyle = '#1A1A1A';
-      ctx.font = '700 22px "JetBrains Mono", ' + JP_FONTS + ', monospace';
+      ctx.font = '700 ' + INITIAL_SIZE*SCALE + 'px "JetBrains Mono", ' + JP_FONTS + ', monospace';
       ctx.textAlign = 'center';
       ctx.textBaseline = 'middle';
       ctx.fillText((d.name||'').slice(0,2).toUpperCase(), cx, cy+1);
       ctx.fillStyle = '#4A463F';
-      ctx.font = '500 22px Inter, ' + JP_FONTS + ', sans-serif';
-      ctx.fillText(d.name||'', cx, cy + r + 26);
+      ctx.font = '500 ' + NAME_SIZE*SCALE + 'px Inter, ' + JP_FONTS + ', sans-serif';
+      ctx.fillText(d.name||'', cx, cy + r + 13*SCALE);
     });
 
     // legend
@@ -1529,7 +1531,7 @@
     var loc = pt.matrixTransform(ctm.inverse());
     var sx = Math.round(loc.x/POSITION_STEP)*POSITION_STEP;
     var sy = Math.round(loc.y/POSITION_STEP)*POSITION_STEP;
-    return { x: clamp(sx, MARGIN, STAGE_W-MARGIN), y: clamp(sy, MARGIN, STAGE_H-MARGIN) };
+    return { x: clamp(sx, MARGIN, STAGE_W-MARGIN), y: clamp(sy, MARGIN, STAGE_H-MARGIN_BACK) };
   }
 
   /* ---------------- render: stage ---------------- */
@@ -1572,7 +1574,7 @@
 
       var glow = svgEl('circle',{r:DOT_R+6, fill:d.color, opacity:'0.18'});
       var circle = svgEl('circle',{r:DOT_R, fill:d.color, stroke:'rgba(0,0,0,0.35)', 'stroke-width':2});
-      var text = svgEl('text',{'text-anchor':'middle','dominant-baseline':'central', y:1, 'font-family':"'JetBrains Mono',"+JP_FONTS+",monospace",'font-size':'11','font-weight':'600',fill:'#1A1A1A'});
+      var text = svgEl('text',{'text-anchor':'middle','dominant-baseline':'central', y:1, 'font-family':"'JetBrains Mono',"+JP_FONTS+",monospace",'font-size':INITIAL_SIZE,'font-weight':'600',fill:'#1A1A1A'});
       text.textContent = (d.name||'').slice(0,2).toUpperCase();
 
       g.appendChild(glow);
@@ -1580,7 +1582,7 @@
       g.appendChild(text);
 
       if (state.showLabels){
-        var label = svgEl('text',{'text-anchor':'middle', y: DOT_R+15, 'font-family':"'Inter',"+JP_FONTS+",sans-serif",'font-size':'11', fill:'var(--text-dim)'});
+        var label = svgEl('text',{'text-anchor':'middle', y: DOT_R+15, 'font-family':"'Inter',"+JP_FONTS+",sans-serif",'font-size':NAME_SIZE, fill:'var(--text-dim)'});
         label.textContent = d.name || '';
         g.appendChild(label);
       }
@@ -1705,7 +1707,7 @@
       var p = formation.positions[d.id];
       if (!p) return;
       var c = document.createElementNS(svgns,'circle');
-      c.setAttribute('cx',p.x); c.setAttribute('cy',p.y); c.setAttribute('r',20);
+      c.setAttribute('cx',p.x); c.setAttribute('cy',p.y); c.setAttribute('r',26);
       c.setAttribute('fill',d.color);
       s.appendChild(c);
     });
@@ -2596,12 +2598,12 @@
       ctx.arc(cx, cy, r, 0, Math.PI*2); ctx.fill();
       ctx.lineWidth = 2*k; ctx.strokeStyle = 'rgba(0,0,0,0.35)'; ctx.stroke();
       ctx.fillStyle = '#1A1A1A';
-      ctx.font = '700 ' + Math.round(11*k) + 'px "JetBrains Mono", ' + JP_FONTS + ', monospace';
+      ctx.font = '700 ' + Math.round(INITIAL_SIZE*k) + 'px "JetBrains Mono", ' + JP_FONTS + ', monospace';
       ctx.textBaseline = 'middle';
       ctx.fillText((d.name||'').slice(0,2).toUpperCase(), cx, cy+k);
       if (state.showLabels){
         ctx.fillStyle = '#9A968F';
-        ctx.font = '500 ' + Math.round(11*k) + 'px Inter, ' + JP_FONTS + ', sans-serif';
+        ctx.font = '500 ' + Math.round(NAME_SIZE*k) + 'px Inter, ' + JP_FONTS + ', sans-serif';
         ctx.fillText(d.name||'', cx, cy + r + 15*k);
       }
     });
