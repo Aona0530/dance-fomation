@@ -28,13 +28,14 @@
     --danger-soft:rgba(193,85,75,0.16);
     --line:#332F37;
     --radius:10px;
+    --jp:'Hiragino Sans','Yu Gothic UI','Noto Sans JP','Meiryo';
   }
   *{box-sizing:border-box;}
   html,body{margin:0;padding:0;}
   body{
     background:var(--bg);
     color:var(--text);
-    font-family:'Inter',sans-serif;
+    font-family:'Inter',var(--jp),sans-serif;
     min-height:100vh;
     -webkit-font-smoothing:antialiased;
   }
@@ -69,6 +70,16 @@
     letter-spacing:0.04em;
     text-transform:uppercase;
   }
+  .lang-btn{
+    align-self:center;
+    background:transparent;
+    color:var(--text-dim);
+    border:1px solid var(--line);
+    padding:5px 9px;
+    font-size:11px;
+    white-space:nowrap;
+  }
+  .lang-btn:hover{color:var(--text);border-color:var(--text-faint);}
   .top-controls{
     display:flex;
     align-items:center;
@@ -98,7 +109,7 @@
     color:var(--text);
     border-radius:6px;
     padding:5px 6px;
-    font-family:'JetBrains Mono',monospace;
+    font-family:'JetBrains Mono',var(--jp),monospace;
     font-size:12px;
   }
   label.check{
@@ -110,7 +121,7 @@
   label.check input{accent-color:var(--accent);}
 
   button{
-    font-family:'Inter',sans-serif;
+    font-family:'Inter',var(--jp),sans-serif;
     border:none;
     cursor:pointer;
     border-radius:7px;
@@ -203,7 +214,7 @@
     letter-spacing:0.12em;
     color:var(--text-faint);
     text-transform:uppercase;
-    font-family:'JetBrains Mono',monospace;
+    font-family:'JetBrains Mono',var(--jp),monospace;
     pointer-events:none;
   }
   .stage-tag.up{top:8px;left:50%;transform:translateX(-50%);color:var(--text-dim);}
@@ -396,7 +407,7 @@
   }
   .fcard-counts{
     display:flex;align-items:center;gap:4px;
-    font-family:'JetBrains Mono',monospace;
+    font-family:'JetBrains Mono',var(--jp),monospace;
     font-size:11px;
     color:var(--text-dim);
   }
@@ -406,7 +417,7 @@
     border:1px solid var(--line);
     color:var(--text);
     border-radius:4px;
-    font-family:'JetBrains Mono',monospace;
+    font-family:'JetBrains Mono',var(--jp),monospace;
     font-size:11px;
     padding:2px 3px;
   }
@@ -435,7 +446,7 @@
   .save-indicator{
     font-size:10px;
     color:var(--text-faint);
-    font-family:'JetBrains Mono',monospace;
+    font-family:'JetBrains Mono',var(--jp),monospace;
     display:flex;
     align-items:center;
     gap:5px;
@@ -550,7 +561,7 @@
   }
   .tl-play:hover{background:#f0ad4d;}
   .tl-play.playing{background:var(--danger);}
-  .tl-time{font-family:'JetBrains Mono',monospace;font-size:13px;color:var(--text);}
+  .tl-time{font-family:'JetBrains Mono',var(--jp),monospace;font-size:13px;color:var(--text);}
   .tl-time span{color:var(--text-faint);}
   .tl-tools{display:flex;align-items:center;gap:8px;flex-wrap:wrap;}
   .tl-tools .zoom{display:flex;align-items:center;gap:6px;font-size:11px;color:var(--text-faint);}
@@ -598,7 +609,7 @@
   .tick.minor{top:15px;border-left-color:var(--floor-line);}
   .tick span{
     position:absolute;top:2px;left:4px;
-    font-family:'JetBrains Mono',monospace;
+    font-family:'JetBrains Mono',var(--jp),monospace;
     font-size:10px;
     color:var(--text-faint);
     white-space:nowrap;
@@ -660,7 +671,7 @@
   }
   .clip-info{min-width:0;display:flex;flex-direction:column;gap:2px;position:relative;}
   .clip-name{font-size:12px;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
-  .clip-dur{font-family:'JetBrains Mono',monospace;font-size:10px;color:var(--text-dim);white-space:nowrap;}
+  .clip-dur{font-family:'JetBrains Mono',var(--jp),monospace;font-size:10px;color:var(--text-dim);white-space:nowrap;}
   .clip-travel{
     position:absolute;
     left:0;top:0;bottom:0;
@@ -742,7 +753,13 @@
   .collapsed > .panel-head,.collapsed > .tl-head,.collapsed > .filmstrip-head{margin-bottom:0;}
   .stage-panel .panel-head{flex-wrap:wrap;gap:2px 10px;}
   .tl-track.v,.tl-track.f{touch-action:pan-x;}
+  .filmstrip-head h2{flex-shrink:0;white-space:nowrap;}
   .menu-btn{display:none;}
+  /* フォーメーション is a long word: give it room so the number after it stays visible */
+  html[lang=ja] .tl-labels{width:92px;}
+  html[lang=ja] .clip-name{font-size:11px;letter-spacing:-0.01em;white-space:normal;line-height:1.2;display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;word-break:break-all;}
+  html[lang=ja] .fcard,html[lang=ja] .add-formation{width:144px;}
+  html[lang=ja] .add-formation{text-align:center;}
 
   /* ---------- phone, portrait: one tidy column ----------
      video → formation (stage) → timeline → dancers → formation cards */
@@ -783,18 +800,21 @@
     .clip-handle{width:22px;}
     button.small{padding:7px 10px;}
     .tl-bottombar button{flex:1;justify-content:center;}
+    html[lang=ja] .tl-labels{width:78px;}
+    html[lang=ja] .tl-bottombar button{flex:1 1 auto;white-space:nowrap;}
     .fcard,.add-formation{width:120px;}
   }
 </style>
 
 </head>
 <body>
-<noscript>This app needs JavaScript.</noscript>
+<noscript>This app needs JavaScript. / このアプリにはJavaScriptが必要です。</noscript>
 <div class="app">
   <header class="top">
     <div class="brand">
       <h1>FORMAT<span>ION</span></h1>
       <span class="tag">blocking &amp; count sheets</span>
+      <button class="lang-btn" id="langBtn" type="button"></button>
     </div>
     <button class="ghost menu-btn" id="menuBtn" aria-expanded="false">☰ Menu</button>
     <div class="top-controls">
@@ -820,9 +840,9 @@
       <label class="check"><input type="checkbox" id="photoToggle" checked> photo</label>
       <span class="save-indicator"><span class="save-dot" id="saveDot"></span><span id="saveText">saved</span></span>
       <button class="ghost" id="saveNowBtn" title="Save everything right now (⌘/Ctrl+S)">💾 Save</button>
-      <button class="ghost" id="exportBtn" title="Download this project as a .json file">⭳ Export JSON</button>
-      <button class="ghost" id="exportPngsBtn" title="Download a PNG diagram for every formation (zip)">⭳ Export PNGs</button>
-      <button class="ghost" id="importBtn" title="Load a project from a .json file">⭱ Import JSON</button>
+      <button class="ghost" id="exportBtn" title="Download this project as a .json file">↓ Export JSON</button>
+      <button class="ghost" id="exportPngsBtn" title="Download a PNG diagram for every formation (zip)">↓ Export PNGs</button>
+      <button class="ghost" id="importBtn" title="Load a project from a .json file">↑ Import JSON</button>
       <input type="file" id="importFile" accept="application/json,.json" style="display:none;">
       <input type="file" id="imageFileInput" accept="image/png" style="display:none;">
       <button class="ghost" id="resetBtn" title="Clear everything and start over">Reset</button>
@@ -844,7 +864,7 @@
         <div class="video-empty">
           <strong>No video yet</strong>
           Drop a video here, or upload one to line<br>your formations up against the music.
-          <br><button class="primary" id="uploadVideoBtn">⭱ Upload video</button>
+          <br><button class="primary" id="uploadVideoBtn">↑ Upload video</button>
         </div>
       </div>
       <div id="videoStatus" class="video-status" style="display:none;"></div>
@@ -902,7 +922,7 @@
     <div class="tl-bottombar">
       <button class="ghost small" id="splitBtn" title="Split the formation under the playhead into two">✂ Split at playhead</button>
       <button class="ghost small" id="fitBtn" title="Stretch or shrink all formations so they end with the video">⇔ Fit to video</button>
-      <button class="ghost small" id="tlUploadBtn" title="Upload or replace the video">⭱ Video</button>
+      <button class="ghost small" id="tlUploadBtn" title="Upload or replace the video">↑ Video</button>
     </div>
   </section>
 
@@ -918,6 +938,192 @@
 <script>
 (function(){
   "use strict";
+
+  /* ---------------- language (English / Japanese) ----------------
+     English text in the code is the key; JA holds the Japanese. Missing entries fall back to English.
+     {0}, {1}… are filled in by t(). */
+  var JP_FONTS = "'Hiragino Sans','Yu Gothic UI','Noto Sans JP',Meiryo";
+  var LANG_KEY = 'dance-formation-lang';
+  var JA = {
+    // header
+    'Formation — dance formation planner': 'Formation — ダンスのフォーメーション作成',
+    'blocking & count sheets': 'ダンスのフォーメーション作成',
+    '☰ Menu': '☰ メニュー',
+    'Tempo': 'テンポ',
+    'Move': '移動',
+    'How fast dancers travel from one formation to the next': '次のフォーメーションへ移る速さ',
+    'Instant': '瞬時',
+    'Very fast (0.15s)': 'とても速い（0.15秒）',
+    'Fast (0.3s)': '速い（0.3秒）',
+    'Normal (by counts)': '標準（拍数で指定）',
+    'Custom…': '秒数を指定…',
+    'Seconds it takes to move into the next formation': '次のフォーメーションへ移るのにかかる秒数',
+    'sec': '秒',
+    'grid': 'グリッド',
+    'names': '名前',
+    'photo': '写真',
+    'saved': '保存済み',
+    'saving…': '保存中…',
+    'not saved — storage full? use Export JSON': '保存できません（容量不足の可能性）。JSONを書き出してください',
+    '💾 Save': '💾 保存',
+    'Save everything right now (⌘/Ctrl+S)': '今すぐ保存（⌘/Ctrl+S）',
+    '↓ Export JSON': '↓ JSON書き出し',
+    'Download this project as a .json file': 'このプロジェクトを .json ファイルでダウンロード',
+    '↓ Export PNGs': '↓ 画像書き出し',
+    'Download a PNG diagram for every formation (zip)': 'すべてのフォーメーション図をPNG画像でダウンロード（zip）',
+    '↑ Import JSON': '↑ JSON読み込み',
+    'Load a project from a .json file': '.json ファイルからプロジェクトを読み込む',
+    'Reset': 'リセット',
+    'Clear everything and start over': 'すべて消して最初からやり直す',
+    '▶ Run sequence': '▶ 通して再生',
+    '■ Stop': '■ 停止',
+    // panels
+    'Show / hide': '表示 / 非表示',
+    'Video': '動画',
+    '● Export video': '● 動画書き出し',
+    'Save one video: your video on top, the formations below': '上に動画、下にフォーメーションを並べた1本の動画として保存',
+    'Remove': '削除',
+    'No video yet': '動画がまだありません',
+    'Drop a video here, or upload one to line': '動画をここにドロップするか、',
+    'your formations up against the music.': 'アップロードして曲に合わせましょう。',
+    '↑ Upload video': '↑ 動画をアップロード',
+    'downstage · audience': '客席側',
+    'upstage': '舞台奥',
+    'SL': '上手',
+    'SR': '下手',
+    'Dancers': 'ダンサー',
+    '+ Add dancer': '+ ダンサーを追加',
+    'Positions are saved per formation. New dancers are added to every formation automatically.': '立ち位置はフォーメーションごとに保存されます。追加したダンサーは、すべてのフォーメーションに自動で入ります。',
+    'Remove dancer': 'ダンサーを削除',
+    // timeline
+    'Timeline': 'タイムライン',
+    'Play / pause (Space)': '再生 / 停止（スペースキー）',
+    'zoom': '拡大',
+    'Formation': 'フォーメーション',
+    '✂ Split at playhead': '✂ ここで分割',
+    'Split the formation under the playhead into two': '再生位置にあるフォーメーションを2つに分ける',
+    '⇔ Fit to video': '⇔ 動画に合わせる',
+    'Stretch or shrink all formations so they end with the video': '動画と同時に終わるよう、全フォーメーションの長さを伸縮する',
+    '↑ Video': '↑ 動画',
+    'Upload or replace the video': '動画をアップロード / 差し替え',
+    'reading frames…': '動画を解析中…',
+    'Re-attach “{0}” to see it here': '「{0}」をもう一度読み込むとここに表示されます',
+    'Upload a video to build formations against it': '動画をアップロードすると、見ながらフォーメーションを作れます',
+    '+ Add formation': '+ フォーメーションを追加',
+    'Add a 3-second copy of the last formation at the end': '最後のフォーメーションを3秒の長さでコピーして末尾に追加',
+    '{0} — click to edit, drag the right edge to change its length': '{0} — クリックで編集、右端をドラッグで長さを変更',
+    'Drag to change length': 'ドラッグして長さを変更',
+    '{0} s': '{0}秒',
+    // formation cards
+    'Formations': 'フォーメーション一覧',
+    '“in … cts” = beats to travel': '「移動 … 拍」＝',
+    'into': 'そのフォーメーションに移る',
+    'that formation (used when Move = Normal)': 'までの拍数（「移動」が「標準」のときに使用）',
+    'in': '移動',
+    'cts': '拍',
+    'len': '長さ',
+    'How long this formation stays on the timeline (seconds)': 'このフォーメーションの長さ（秒）',
+    'Move earlier': '前へ移動',
+    'Move later': '後ろへ移動',
+    'Duplicate': '複製',
+    'Delete': '削除',
+    'New formation': '新しいフォーメーション',
+    'Click to replace photo': 'クリックで写真を差し替え',
+    'Remove photo': '写真を削除',
+    'Add reference photo (PNG)': '参考写真を追加（PNG）',
+    'Formation {0}': 'フォーメーション {0}',
+    '{0} copy': '{0} のコピー',
+    // stage
+    'Editing — {0} ({1} of {2})': '編集中 — {0}（{1} / {2}）',
+    'Preview — {0} ({1} of {2})': 'プレビュー — {0}（{1} / {2}）',
+    'click a formation to edit it': 'フォーメーションをクリックすると編集できます',
+    'drag dots to place dancers': '丸をドラッグして立ち位置を決めます',
+    // exported pictures and video
+    '#{0} of {1}   ·   in {2} counts   ·   {3} bpm': '{0} / {1}   ·   {2}拍で移動   ·   {3} bpm',
+    'DOWNSTAGE · AUDIENCE': '客席側',
+    'AUDIENCE': '客席側',
+    'UPSTAGE': '舞台奥',
+    'Rendering…': '作成中…',
+    '● Exporting {0}%': '● 書き出し中 {0}%',
+    '● Saving…': '● 保存中…',
+    // messages
+    'The PNG export library did not load. Check your connection and try again.': '画像の書き出しに必要な機能を読み込めませんでした。通信環境を確認して、もう一度お試しください。',
+    'Could not generate the PNG diagrams. Please try again.': '画像を作成できませんでした。もう一度お試しください。',
+    'That file doesn\'t look like a formation project (missing dancers/formations).': 'このアプリのプロジェクトファイルではないようです（ダンサーやフォーメーションのデータがありません）。',
+    'Could not read that file — make sure it\'s a valid JSON export from this app.': 'ファイルを読み込めませんでした。このアプリで書き出したJSONファイルか確認してください。',
+    'Could not read that file.': 'ファイルを読み込めませんでした。',
+    'This file isn\'t a PNG ({0}). Use it anyway?': 'このファイルはPNGではありません（{0}）。このまま使いますか？',
+    'Could not read that image.': '画像を読み込めませんでした。',
+    'Clear all dancers and formations and start a fresh project?': 'ダンサーとフォーメーションをすべて消して、新しいプロジェクトを始めますか？',
+    'Loading “{0}” ({1} MB)…': '「{0}」（{1} MB）を読み込み中…',
+    '“{0}” — This browser can\'t decode that file (usually the codec — e.g. iPhone HEVC .mov). Convert it to MP4 (H.264), e.g.  ffmpeg -i input.mov -c:v libx264 -pix_fmt yuv420p -c:a aac output.mp4  — or re-export with HandBrake / QuickTime (“Most Compatible”).': '「{0}」はこのブラウザでは再生できない形式です（iPhoneのHEVC形式の .mov など）。HandBrakeやQuickTime（「互換性優先」）でMP4（H.264）に変換してください。コマンドの例：  ffmpeg -i input.mov -c:v libx264 -pix_fmt yuv420p -c:a aac output.mp4',
+    '“{0}” — The video could not be loaded (error {1}).': '「{0}」を読み込めませんでした（エラー {1}）。',
+    '“{0}” is taking a long time to open. If nothing appears, export it as MP4 (H.264) or WebM and try again.': '「{0}」の読み込みに時間がかかっています。表示されない場合は、MP4（H.264）かWebMで書き出してから、もう一度お試しください。',
+    'This browser can\'t record video. Please use a recent Chrome or Edge.': 'このブラウザでは動画を書き出せません。最新のChromeかEdgeをお使いください。',
+    'This browser has no supported video recorder format.': 'このブラウザには、書き出しに使える動画形式がありません。',
+    'Could not start recording: {0}': '書き出しを開始できませんでした：{0}',
+    'Saved {0} ({1} MB).': '{0}（{1} MB）を保存しました。',
+    'Recording in real time — keep this tab open and in front until it finishes.': '実際の再生時間をかけて書き出しています。終わるまで、このタブを開いたまま前面に表示しておいてください。'
+  };
+
+  function initialLang(){
+    var saved = null;
+    try{ saved = window.localStorage.getItem(LANG_KEY); }catch(e){ /* ignore */ }
+    if (saved === 'ja' || saved === 'en') return saved;
+    return /^ja\b/i.test(navigator.language || '') ? 'ja' : 'en';
+  }
+  var lang = initialLang();
+
+  function t(key){
+    var args = arguments;
+    var text = (lang === 'ja' && JA.hasOwnProperty(key)) ? JA[key] : key;
+    return text.replace(/\{(\d)\}/g, function(m, n){ return args[+n+1]; });
+  }
+
+  // Remember the English of everything written in the HTML, so it can be switched both ways.
+  var staticTexts = [], staticTitles = [];
+  (function(){
+    var root = document.querySelector('.app');
+    var walker = document.createTreeWalker(root, NodeFilter.SHOW_TEXT, null);
+    var n;
+    while ((n = walker.nextNode())){
+      var key = n.nodeValue.trim();
+      if (JA.hasOwnProperty(key)) staticTexts.push({node:n, key:key, raw:n.nodeValue});
+    }
+    [].forEach.call(root.querySelectorAll('[title]'), function(el){ staticTitles.push({el:el, key:el.title}); });
+  })();
+  function translatePage(){
+    document.documentElement.lang = lang;
+    document.title = t('Formation — dance formation planner');
+    staticTexts.forEach(function(x){ x.node.nodeValue = x.raw.replace(x.key, function(){ return t(x.key); }); });
+    staticTitles.forEach(function(x){ x.el.title = t(x.key); });
+    var btn = document.getElementById('langBtn');
+    btn.textContent = lang === 'ja' ? 'English' : '日本語';
+    btn.lang = lang === 'ja' ? 'en' : 'ja';
+  }
+
+  // Names the app made up itself ("Formation 2", "Formation 2 copy") follow the language; names people typed don't.
+  function localizeAutoNames(){
+    state.formations.forEach(function(f){
+      var m = /^(?:Formation|フォーメーション) (\d+)((?: copy| のコピー)*)$/.exec(f.name || '');
+      if (!m) return;
+      var name = t('Formation {0}', m[1]);
+      (m[2].match(/ copy| のコピー/g) || []).forEach(function(){ name = t('{0} copy', name); });
+      f.name = name;
+    });
+  }
+
+  function setLang(next){
+    lang = next;
+    try{ window.localStorage.setItem(LANG_KEY, lang); }catch(e){ /* ignore */ }
+    localizeAutoNames();
+    translatePage();
+    setPlayingUI(state.isPlaying);
+    if (saveKey) saveText.textContent = t(saveKey);
+    if (videoMsg) videoStatus.textContent = videoMsg();
+    renderAll();
+    scheduleSave();
+  }
 
   var STAGE_W = 900, STAGE_H = 540, MARGIN = 26, DOT_R = 16;
   var GRID_UNIT = 90;
@@ -950,8 +1156,8 @@
     var vx=[450,320,580,190,710];
     var pts=[{x:450,y:120},{x:330,y:260},{x:570,y:260},{x:210,y:420},{x:690,y:420}];
     dancers.forEach(function(d,i){ vshape[d.id]={x:pts[i].x,y:pts[i].y}; });
-    var f1={id:uid(),name:'Formation 1',counts:8,duration:4,positions:line,image:null};
-    var f2={id:uid(),name:'Formation 2',counts:8,duration:4,positions:vshape,image:null};
+    var f1={id:uid(),name:t('Formation {0}', 1),counts:8,duration:4,positions:line,image:null};
+    var f2={id:uid(),name:t('Formation {0}', 2),counts:8,duration:4,positions:vshape,image:null};
     return {
       dancers:dancers,
       formations:[f1,f2],
@@ -1021,9 +1227,11 @@
   }
 
   /* ---------------- persistence ---------------- */
-  function markUnsaved(){ saveDot.classList.remove('saved','error'); saveText.textContent='saving…'; }
-  function markSaved(){ saveDot.classList.remove('error'); saveDot.classList.add('saved'); saveText.textContent='saved'; }
-  function markSaveError(msg){ saveDot.classList.remove('saved'); saveDot.classList.add('error'); saveText.textContent = msg; }
+  var saveKey = 'saved';
+  function setSaveText(key){ saveKey = key; saveText.textContent = t(key); }
+  function markUnsaved(){ saveDot.classList.remove('saved','error'); setSaveText('saving…'); }
+  function markSaved(){ saveDot.classList.remove('error'); saveDot.classList.add('saved'); setSaveText('saved'); }
+  function markSaveError(msg){ saveDot.classList.remove('saved'); saveDot.classList.add('error'); setSaveText(msg); }
 
   // Where the project is kept: the host's storage when there is one (inside Claude),
   // otherwise this browser's localStorage (GitHub Pages, any normal site).
@@ -1099,6 +1307,7 @@
     syncMoveUI();
     if (!videoDur) state.videoMeta = data.videoMeta || null;
     ensureDurations();
+    localizeAutoNames();
     state.preview = false;
     state.displayPositions = null;
     state.time = 0;
@@ -1155,11 +1364,11 @@
     ctx.fillStyle = '#17161A';
     ctx.textBaseline = 'alphabetic';
     ctx.textAlign = 'left';
-    ctx.font = '700 32px Inter, sans-serif';
+    ctx.font = '700 32px Inter, ' + JP_FONTS + ', sans-serif';
     ctx.fillText(f.name, 24, 42);
     ctx.fillStyle = '#8A857D';
-    ctx.font = '600 16px "JetBrains Mono", monospace';
-    ctx.fillText('#'+(idx+1)+' of '+state.formations.length+'   ·   in '+formatCounts(f.counts)+' counts   ·   '+state.bpm+' bpm', 24, 66);
+    ctx.font = '600 16px "JetBrains Mono", ' + JP_FONTS + ', monospace';
+    ctx.fillText(t('#{0} of {1}   ·   in {2} counts   ·   {3} bpm', idx+1, state.formations.length, formatCounts(f.counts), state.bpm), 24, 66);
 
     // stage floor
     var offY = headerH;
@@ -1191,14 +1400,14 @@
 
     // orientation labels
     ctx.fillStyle = '#8A857D';
-    ctx.font = '600 15px "JetBrains Mono", monospace';
+    ctx.font = '600 15px "JetBrains Mono", ' + JP_FONTS + ', monospace';
     ctx.textAlign = 'center';
-    ctx.fillText('DOWNSTAGE · AUDIENCE', stageW/2, offY+34);
-    ctx.fillText('UPSTAGE', stageW/2, offY+stageH-16);
+    ctx.fillText(t('DOWNSTAGE · AUDIENCE'), stageW/2, offY+34);
+    ctx.fillText(t('UPSTAGE'), stageW/2, offY+stageH-16);
     ctx.textAlign = 'left';
-    ctx.fillText('SL', 16, offY+stageH/2);
+    ctx.fillText(t('SL'), 16, offY+stageH/2);
     ctx.textAlign = 'right';
-    ctx.fillText('SR', stageW-16, offY+stageH/2);
+    ctx.fillText(t('SR'), stageW-16, offY+stageH/2);
 
     // dancer dots
     state.dancers.forEach(function(d){
@@ -1213,19 +1422,19 @@
       ctx.strokeStyle = 'rgba(0,0,0,0.35)';
       ctx.stroke();
       ctx.fillStyle = '#1A1A1A';
-      ctx.font = '700 22px "JetBrains Mono", monospace';
+      ctx.font = '700 22px "JetBrains Mono", ' + JP_FONTS + ', monospace';
       ctx.textAlign = 'center';
       ctx.textBaseline = 'middle';
       ctx.fillText((d.name||'').slice(0,2).toUpperCase(), cx, cy+1);
       ctx.fillStyle = '#4A463F';
-      ctx.font = '500 22px Inter, sans-serif';
+      ctx.font = '500 22px Inter, ' + JP_FONTS + ', sans-serif';
       ctx.fillText(d.name||'', cx, cy + r + 26);
     });
 
     // legend
     ctx.textAlign = 'left';
     ctx.textBaseline = 'alphabetic';
-    ctx.font = '600 15px Inter, sans-serif';
+    ctx.font = '600 15px Inter, ' + JP_FONTS + ', sans-serif';
     var lx = 24, ly = offY+stageH+30;
     state.dancers.forEach(function(d){
       var label = d.name || '';
@@ -1245,12 +1454,11 @@
 
   function exportAllPNGs(){
     if (!window.JSZip){
-      window.alert('The PNG export library did not load. Check your connection and try again.');
+      window.alert(t('The PNG export library did not load. Check your connection and try again.'));
       return;
     }
-    var originalLabel = exportPngsBtn.textContent;
     exportPngsBtn.disabled = true;
-    exportPngsBtn.textContent = 'Rendering…';
+    exportPngsBtn.textContent = t('Rendering…');
 
     var tasks = state.formations.map(function(f, idx){
       return new Promise(function(resolve){
@@ -1277,10 +1485,10 @@
       setTimeout(function(){ URL.revokeObjectURL(url); }, 1000);
     }).catch(function(err){
       console.error('PNG export failed', err);
-      window.alert('Could not generate the PNG diagrams. Please try again.');
+      window.alert(t('Could not generate the PNG diagrams. Please try again.'));
     }).then(function(){
       exportPngsBtn.disabled = false;
-      exportPngsBtn.textContent = originalLabel;
+      exportPngsBtn.textContent = t('↓ Export PNGs');
     });
   }
 
@@ -1292,16 +1500,16 @@
         if (state.isPlaying) stopPlayback();
         var ok = applyLoadedData(data);
         if (!ok){
-          window.alert('That file doesn\'t look like a formation project (missing dancers/formations).');
+          window.alert(t('That file doesn\'t look like a formation project (missing dancers/formations).'));
           return;
         }
         scheduleSave();
       }catch(e){
-        window.alert('Could not read that file — make sure it\'s a valid JSON export from this app.');
+        window.alert(t('Could not read that file — make sure it\'s a valid JSON export from this app.'));
       }
     };
     reader.onerror = function(){
-      window.alert('Could not read that file.');
+      window.alert(t('Could not read that file.'));
     };
     reader.readAsText(file);
   }
@@ -1364,7 +1572,7 @@
 
       var glow = svgEl('circle',{r:DOT_R+6, fill:d.color, opacity:'0.18'});
       var circle = svgEl('circle',{r:DOT_R, fill:d.color, stroke:'rgba(0,0,0,0.35)', 'stroke-width':2});
-      var text = svgEl('text',{'text-anchor':'middle','dominant-baseline':'central', y:1, 'font-family':"'JetBrains Mono',monospace",'font-size':'11','font-weight':'600',fill:'#1A1A1A'});
+      var text = svgEl('text',{'text-anchor':'middle','dominant-baseline':'central', y:1, 'font-family':"'JetBrains Mono',"+JP_FONTS+",monospace",'font-size':'11','font-weight':'600',fill:'#1A1A1A'});
       text.textContent = (d.name||'').slice(0,2).toUpperCase();
 
       g.appendChild(glow);
@@ -1372,7 +1580,7 @@
       g.appendChild(text);
 
       if (state.showLabels){
-        var label = svgEl('text',{'text-anchor':'middle', y: DOT_R+15, 'font-family':"'Inter',sans-serif",'font-size':'11', fill:'var(--text-dim)'});
+        var label = svgEl('text',{'text-anchor':'middle', y: DOT_R+15, 'font-family':"'Inter',"+JP_FONTS+",sans-serif",'font-size':'11', fill:'var(--text-dim)'});
         label.textContent = d.name || '';
         g.appendChild(label);
       }
@@ -1448,7 +1656,7 @@
 
       var delBtn = document.createElement('button');
       delBtn.className = 'icon danger';
-      delBtn.title = 'Remove dancer';
+      delBtn.title = t('Remove dancer');
       delBtn.textContent = '×';
       delBtn.addEventListener('click', function(){
         if (state.dancers.length <= 1) return;
@@ -1511,7 +1719,7 @@
       var img = document.createElement('img');
       img.className = 'thumb';
       img.src = f.image;
-      img.title = 'Click to replace photo';
+      img.title = t('Click to replace photo');
       img.addEventListener('click', function(e){
         e.stopPropagation();
         pendingImageFormationId = f.id;
@@ -1521,7 +1729,7 @@
 
       var removeBtn = document.createElement('button');
       removeBtn.className = 'thumb-btn remove';
-      removeBtn.title = 'Remove photo';
+      removeBtn.title = t('Remove photo');
       removeBtn.textContent = '×';
       removeBtn.addEventListener('click', function(e){
         e.stopPropagation();
@@ -1535,7 +1743,7 @@
       wrap.appendChild(miniThumb(f));
       var addBtn = document.createElement('button');
       addBtn.className = 'thumb-btn add';
-      addBtn.title = 'Add reference photo (PNG)';
+      addBtn.title = t('Add reference photo (PNG)');
       addBtn.textContent = '🖼';
       addBtn.addEventListener('click', function(e){
         e.stopPropagation();
@@ -1576,10 +1784,10 @@
     pendingImageFormationId = null;
     if (!file || !targetId) return;
     if (file.type && file.type !== 'image/png'){
-      if (!window.confirm('This file isn\'t a PNG ('+file.type+'). Use it anyway?')) return;
+      if (!window.confirm(t('This file isn\'t a PNG ({0}). Use it anyway?', file.type))) return;
     }
     loadImageResized(file, 1200, function(dataUrl){
-      if (!dataUrl){ window.alert('Could not read that image.'); return; }
+      if (!dataUrl){ window.alert(t('Could not read that image.')); return; }
       var f = state.formations.filter(function(x){return x.id===targetId;})[0];
       if (!f) return;
       f.image = dataUrl;
@@ -1609,7 +1817,7 @@
       var countsWrap = document.createElement('div');
       countsWrap.className = 'fcard-counts';
       var countLabel = document.createElement('span');
-      countLabel.textContent = 'in';
+      countLabel.textContent = t('in');
       var countsInput = document.createElement('input');
       countsInput.type = 'number';
       countsInput.min = 0.25; countsInput.max = 64; countsInput.step = 0.25;
@@ -1626,7 +1834,7 @@
         countsInput.value = formatCounts(f.counts);
       });
       var countSuffix = document.createElement('span');
-      countSuffix.textContent = 'cts';
+      countSuffix.textContent = t('cts');
       countsWrap.appendChild(countLabel);
       countsWrap.appendChild(countsInput);
       countsWrap.appendChild(countSuffix);
@@ -1638,12 +1846,12 @@
       var lenWrap = document.createElement('div');
       lenWrap.className = 'fcard-counts';
       var lenLabel = document.createElement('span');
-      lenLabel.textContent = 'len';
+      lenLabel.textContent = t('len');
       var lenInput = document.createElement('input');
       lenInput.type = 'number';
       lenInput.min = MIN_DUR; lenInput.max = 3600; lenInput.step = 'any';
       lenInput.value = formatSecs(f.duration);
-      lenInput.title = 'How long this formation stays on the timeline (seconds)';
+      lenInput.title = t('How long this formation stays on the timeline (seconds)');
       lenInput.addEventListener('click', function(e){ e.stopPropagation(); });
       lenInput.addEventListener('input', function(){
         var v = parseFloat(lenInput.value);
@@ -1654,7 +1862,7 @@
       });
       lenInput.addEventListener('blur', function(){ lenInput.value = formatSecs(f.duration); });
       var lenSuffix = document.createElement('span');
-      lenSuffix.textContent = 'sec';
+      lenSuffix.textContent = t('sec');
       lenWrap.appendChild(lenLabel);
       lenWrap.appendChild(lenInput);
       lenWrap.appendChild(lenSuffix);
@@ -1665,21 +1873,21 @@
       actions.className = 'fcard-actions';
 
       var upBtn = document.createElement('button');
-      upBtn.className='icon'; upBtn.textContent='←'; upBtn.title='Move earlier';
+      upBtn.className='icon'; upBtn.textContent='←'; upBtn.title=t('Move earlier');
       upBtn.disabled = idx===0;
       upBtn.addEventListener('click', function(e){ e.stopPropagation(); moveFormation(idx,-1); });
 
       var downBtn = document.createElement('button');
-      downBtn.className='icon'; downBtn.textContent='→'; downBtn.title='Move later';
+      downBtn.className='icon'; downBtn.textContent='→'; downBtn.title=t('Move later');
       downBtn.disabled = idx===state.formations.length-1;
       downBtn.addEventListener('click', function(e){ e.stopPropagation(); moveFormation(idx,1); });
 
       var dupBtn = document.createElement('button');
-      dupBtn.className='icon'; dupBtn.textContent='⎘'; dupBtn.title='Duplicate';
+      dupBtn.className='icon'; dupBtn.textContent='⎘'; dupBtn.title=t('Duplicate');
       dupBtn.addEventListener('click', function(e){ e.stopPropagation(); duplicateFormation(idx); });
 
       var delBtn = document.createElement('button');
-      delBtn.className='icon danger'; delBtn.textContent='×'; delBtn.title='Delete';
+      delBtn.className='icon danger'; delBtn.textContent='×'; delBtn.title=t('Delete');
       delBtn.disabled = state.formations.length<=1;
       delBtn.addEventListener('click', function(e){ e.stopPropagation(); deleteFormation(idx); });
 
@@ -1696,7 +1904,7 @@
 
     var addCard = document.createElement('div');
     addCard.className = 'add-formation';
-    addCard.innerHTML = '<span class="plus">+</span><span>New formation</span>';
+    addCard.innerHTML = '<span class="plus">+</span><span>' + t('New formation') + '</span>';
     addCard.addEventListener('click', addFormation);
     filmstripTrack.appendChild(addCard);
 
@@ -1705,9 +1913,8 @@
 
   function updateStageLabel(){
     var idx = activeIndex();
-    var suffix = activeFormation().name + ' (' + (idx+1) + ' of ' + state.formations.length + ')';
-    stageLabel.textContent = (state.preview ? 'Preview — ' : 'Editing — ') + suffix;
-    stageHint.textContent = state.preview ? 'click a formation to edit it' : 'drag dots to place dancers';
+    stageLabel.textContent = t(state.preview ? 'Preview — {0} ({1} of {2})' : 'Editing — {0} ({1} of {2})', activeFormation().name, idx+1, state.formations.length);
+    stageHint.textContent = t(state.preview ? 'click a formation to edit it' : 'drag dots to place dancers');
   }
 
   /* ---------------- formation ops ---------------- */
@@ -1720,7 +1927,7 @@
   function addFormation(){
     var idx = activeIndex();
     var base = activeFormation();
-    var clone = cloneFormation(base, 'Formation '+(state.formations.length+1), false);
+    var clone = cloneFormation(base, t('Formation {0}', state.formations.length+1), false);
     clone.duration = NEW_FORMATION_SECS;
     state.formations.splice(idx+1, 0, clone);
     selectFormation(clone.id);
@@ -1730,7 +1937,7 @@
 
   function duplicateFormation(idx){
     var base = state.formations[idx];
-    var clone = cloneFormation(base, base.name+' copy', true);
+    var clone = cloneFormation(base, t('{0} copy', base.name), true);
     state.formations.splice(idx+1, 0, clone);
     selectFormation(clone.id);
     renderAll();
@@ -1915,7 +2122,7 @@
         }
       } else {
         box.classList.add('pending');
-        box.textContent = 'reading frames…';
+        box.textContent = t('reading frames…');
       }
       vTrack.appendChild(box);
     } else {
@@ -1923,11 +2130,11 @@
       empty.className = 'vtrack-empty';
       var msg = document.createElement('span');
       msg.textContent = state.videoMeta
-        ? 'Re-attach “' + state.videoMeta.name + '” to see it here'
-        : 'Upload a video to build formations against it';
+        ? t('Re-attach “{0}” to see it here', state.videoMeta.name)
+        : t('Upload a video to build formations against it');
       var btn = document.createElement('button');
       btn.className = 'ghost small';
-      btn.textContent = '⭱ Upload video';
+      btn.textContent = t('↑ Upload video');
       btn.addEventListener('pointerdown', function(e){ e.stopPropagation(); });
       btn.addEventListener('click', function(e){ e.stopPropagation(); videoFileInput.click(); });
       empty.appendChild(msg);
@@ -1941,15 +2148,15 @@
     clipEls = [];
     addClipBtn = document.createElement('button');
     addClipBtn.className = 'clip-add';
-    addClipBtn.textContent = '+ Add formation';
-    addClipBtn.title = 'Add a 3-second copy of the last formation at the end';
+    addClipBtn.textContent = t('+ Add formation');
+    addClipBtn.title = t('Add a 3-second copy of the last formation at the end');
     addClipBtn.addEventListener('click', function(e){ e.stopPropagation(); addFormationAtEnd(); });
     var segs = layoutSegs();
     segs.forEach(function(seg, idx){
       var f = seg.f;
       var clip = document.createElement('div');
       clip.className = 'clip' + (f.id===state.activeFormationId ? ' active' : '');
-      clip.title = f.name + ' — click to edit, drag the right edge to change its length';
+      clip.title = t('{0} — click to edit, drag the right edge to change its length', f.name);
 
       clip.appendChild(miniThumb(f));
 
@@ -1970,7 +2177,7 @@
 
       var handle = document.createElement('div');
       handle.className = 'clip-handle';
-      handle.title = 'Drag to change length';
+      handle.title = t('Drag to change length');
       handle.addEventListener('pointerdown', function(ev){ startResize(ev, f, idx, handle); });
       handle.addEventListener('click', function(ev){ ev.stopPropagation(); });
       clip.appendChild(handle);
@@ -1992,7 +2199,7 @@
       if (!c) return;
       c.el.style.left = X(seg.start) + 'px';
       c.el.style.width = Math.max(4, seg.f.duration*pps - 2) + 'px';
-      c.dur.textContent = formatSecs(seg.f.duration) + ' s';
+      c.dur.textContent = t('{0} s', formatSecs(seg.f.duration));
       var tv = travelSeconds(seg.f);
       c.travel.style.display = (i === 0 || tv <= 0) ? 'none' : 'block';
       c.travel.style.width = (tv*pps) + 'px';
@@ -2152,9 +2359,13 @@
   /* ---------------- video loading ---------------- */
   var videoStatus = document.getElementById('videoStatus');
   var metaTimer = null;
-  function showVideoMsg(text, isError){
-    if (!text){ videoStatus.style.display = 'none'; return; }
-    videoStatus.textContent = text;
+  var videoMsg = null; // builds the current message, so a language switch can redo it
+  // showVideoMsg('') hides the line; otherwise pass the text key, isError, and the key's values
+  function showVideoMsg(key, isError){
+    if (!key){ videoMsg = null; videoStatus.style.display = 'none'; return; }
+    var args = [key].concat([].slice.call(arguments, 2));
+    videoMsg = function(){ return t.apply(null, args); };
+    videoStatus.textContent = videoMsg();
     videoStatus.className = 'video-status' + (isError ? ' error' : '');
     videoStatus.style.display = '';
   }
@@ -2169,7 +2380,7 @@
     videoThumbs = [];
     var url = videoUrl;
     var sizeMB = (file.size/1048576).toFixed(1);
-    showVideoMsg('Loading “' + file.name + '” (' + sizeMB + ' MB)…', false);
+    showVideoMsg('Loading “{0}” ({1} MB)…', false, file.name, sizeMB);
 
     function ready(){
       clearTimeout(metaTimer);
@@ -2199,14 +2410,14 @@
       clearTimeout(metaTimer);
       var code = videoEl.error ? videoEl.error.code : 0;
       var why = code === 4
-        ? 'This browser can\'t decode that file (usually the codec — e.g. iPhone HEVC .mov). Convert it to MP4 (H.264), e.g.  ffmpeg -i input.mov -c:v libx264 -pix_fmt yuv420p -c:a aac output.mp4  — or re-export with HandBrake / QuickTime (“Most Compatible”).'
-        : 'The video could not be loaded (error ' + code + ').';
+        ? '“{0}” — This browser can\'t decode that file (usually the codec — e.g. iPhone HEVC .mov). Convert it to MP4 (H.264), e.g.  ffmpeg -i input.mov -c:v libx264 -pix_fmt yuv420p -c:a aac output.mp4  — or re-export with HandBrake / QuickTime (“Most Compatible”).'
+        : '“{0}” — The video could not be loaded (error {1}).';
       clearVideo(false);
-      showVideoMsg('“' + file.name + '” — ' + why, true);
+      showVideoMsg(why, true, file.name, code);
     };
     metaTimer = setTimeout(function(){
       if (videoDur <= 0){
-        showVideoMsg('“' + file.name + '” is taking a long time to open. If nothing appears, export it as MP4 (H.264) or WebM and try again.', true);
+        showVideoMsg('“{0}” is taking a long time to open. If nothing appears, export it as MP4 (H.264) or WebM and try again.', true, file.name);
       }
     }, 8000);
     videoEl.src = url;
@@ -2276,7 +2487,7 @@
 
   /* ---------------- playback ---------------- */
   function setPlayingUI(playing){
-    playBtn.textContent = playing ? '■ Stop' : '▶ Run sequence';
+    playBtn.textContent = t(playing ? '■ Stop' : '▶ Run sequence');
     playBtn.classList.toggle('playing', playing);
     tlPlayBtn.textContent = playing ? '■' : '▶';
     tlPlayBtn.classList.toggle('playing', playing);
@@ -2329,7 +2540,7 @@
     applyTime();
     if (exporter){
       drawExportFrame();
-      exportVideoBtn.textContent = '● Exporting ' + Math.round(state.time/total*100) + '%';
+      exportVideoBtn.textContent = t('● Exporting {0}%', Math.round(state.time/total*100));
     }
     rafId = requestAnimationFrame(tick);
   }
@@ -2369,10 +2580,10 @@
     ctx.beginPath(); ctx.moveTo(0,14*k); ctx.lineTo(w,14*k); ctx.stroke();   // audience edge (top)
 
     ctx.fillStyle = '#6B6870';
-    ctx.font = '600 ' + Math.round(11*k) + 'px "JetBrains Mono", monospace';
+    ctx.font = '600 ' + Math.round(11*k) + 'px "JetBrains Mono", ' + JP_FONTS + ', monospace';
     ctx.textAlign = 'center'; ctx.textBaseline = 'alphabetic';
-    ctx.fillText('AUDIENCE', w/2, 34*k);
-    ctx.fillText('UPSTAGE', w/2, h-12*k);
+    ctx.fillText(t('AUDIENCE'), w/2, 34*k);
+    ctx.fillText(t('UPSTAGE'), w/2, h-12*k);
 
     state.dancers.forEach(function(d){
       var p = positions[d.id];
@@ -2385,22 +2596,22 @@
       ctx.arc(cx, cy, r, 0, Math.PI*2); ctx.fill();
       ctx.lineWidth = 2*k; ctx.strokeStyle = 'rgba(0,0,0,0.35)'; ctx.stroke();
       ctx.fillStyle = '#1A1A1A';
-      ctx.font = '700 ' + Math.round(11*k) + 'px "JetBrains Mono", monospace';
+      ctx.font = '700 ' + Math.round(11*k) + 'px "JetBrains Mono", ' + JP_FONTS + ', monospace';
       ctx.textBaseline = 'middle';
       ctx.fillText((d.name||'').slice(0,2).toUpperCase(), cx, cy+k);
       if (state.showLabels){
         ctx.fillStyle = '#9A968F';
-        ctx.font = '500 ' + Math.round(11*k) + 'px Inter, sans-serif';
+        ctx.font = '500 ' + Math.round(11*k) + 'px Inter, ' + JP_FONTS + ', sans-serif';
         ctx.fillText(d.name||'', cx, cy + r + 15*k);
       }
     });
 
     ctx.textAlign = 'left'; ctx.textBaseline = 'alphabetic';
     ctx.fillStyle = '#EDEAE3';
-    ctx.font = '700 ' + Math.round(14*k) + 'px Inter, sans-serif';
+    ctx.font = '700 ' + Math.round(14*k) + 'px Inter, ' + JP_FONTS + ', sans-serif';
     ctx.fillText(label, 16*k, 40*k);
     ctx.fillStyle = '#9A968F';
-    ctx.font = '600 ' + Math.round(11*k) + 'px "JetBrains Mono", monospace';
+    ctx.font = '600 ' + Math.round(11*k) + 'px "JetBrains Mono", ' + JP_FONTS + ', monospace';
     ctx.fillText(fmtTime(time), 16*k, 58*k);
     ctx.restore();
   }
@@ -2457,7 +2668,7 @@
     try{
       rec = new MediaRecorder(stream, {mimeType: pick[0], videoBitsPerSecond: 6000000});
     }catch(e){
-      showVideoMsg('Could not start recording: ' + e.message, true);
+      showVideoMsg('Could not start recording: {0}', true, e.message);
       return;
     }
     var ex = {canvas:canvas, ctx:canvas.getContext('2d'), rec:rec, chunks:[], W:W, H:W && (H1+H2), H1:H1, H2:H2, ext:pick[1], mime:pick[0].split(';')[0]};
@@ -2471,12 +2682,12 @@
       document.body.appendChild(a); a.click(); document.body.removeChild(a);
       setTimeout(function(){ URL.revokeObjectURL(url); }, 2000);
       exportVideoBtn.disabled = false;
-      exportVideoBtn.textContent = '● Export video';
-      showVideoMsg('Saved ' + name + ' (' + (blob.size/1048576).toFixed(1) + ' MB).', false);
+      exportVideoBtn.textContent = t('● Export video');
+      showVideoMsg('Saved {0} ({1} MB).', false, name, (blob.size/1048576).toFixed(1));
     };
     exporter = ex;
     exportVideoBtn.disabled = true;
-    exportVideoBtn.textContent = '● Exporting 0%';
+    exportVideoBtn.textContent = t('● Exporting {0}%', 0);
     showVideoMsg('Recording in real time — keep this tab open and in front until it finishes.', false);
 
     state.time = 0;
@@ -2501,7 +2712,7 @@
     var ex = exporter;
     exporter = null;
     if (!ex) return;
-    exportVideoBtn.textContent = '● Saving…';
+    exportVideoBtn.textContent = t('● Saving…');
     setTimeout(function(){ if (ex.rec.state !== 'inactive') ex.rec.stop(); }, 400);
   }
 
@@ -2511,7 +2722,7 @@
   function addFormationAtEnd(){
     if (state.isPlaying) stopPlayback();
     var last = state.formations[state.formations.length-1];
-    var clone = cloneFormation(last, 'Formation ' + (state.formations.length+1), false);
+    var clone = cloneFormation(last, t('Formation {0}', state.formations.length+1), false);
     clone.duration = NEW_FORMATION_SECS;
     state.formations.push(clone);
     state.time = totalDuration() - clone.duration;
@@ -2527,7 +2738,7 @@
     if (!info) return;
     if (state.isPlaying) stopPlayback();
     var f = state.formations[info.i];
-    var clone = cloneFormation(f, 'Formation ' + (state.formations.length+1), false);
+    var clone = cloneFormation(f, t('Formation {0}', state.formations.length+1), false);
     clone.duration = info.b;
     f.duration = info.a;
     state.formations.splice(info.i+1, 0, clone);
@@ -2595,6 +2806,7 @@
     var open = hdr.classList.toggle('open');
     menuBtn.setAttribute('aria-expanded', open ? 'true' : 'false');
   });
+  document.getElementById('langBtn').addEventListener('click', function(){ setLang(lang === 'ja' ? 'en' : 'ja'); });
   playBtn.addEventListener('click', togglePlay);
   tlPlayBtn.addEventListener('click', togglePlay);
   splitBtn.addEventListener('click', splitAtPlayhead);
@@ -2667,7 +2879,7 @@
     importFileInput.value = '';
   });
   document.getElementById('resetBtn').addEventListener('click', function(){
-    if (!window.confirm('Clear all dancers and formations and start a fresh project?')) return;
+    if (!window.confirm(t('Clear all dancers and formations and start a fresh project?'))) return;
     if (state.isPlaying) stopPlayback();
     clearVideo(false);
     state = defaultState();
@@ -2692,6 +2904,7 @@
     renderTimeline();
   }
 
+  translatePage();
   renderAll();
   loadSaved();
 })();

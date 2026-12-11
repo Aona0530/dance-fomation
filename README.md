@@ -6,6 +6,8 @@ Plan dance formations, line them up against a video on a timeline, and export th
 - Upload a video (it never leaves your device) and match the formations to it.
 - Export a single video (your video on top, the formations below), PNG diagrams, or the project as JSON.
 
+The interface is available in English and Japanese (日本語). It follows the browser's language at first; use the button next to the logo to switch.
+
 Everything runs in the browser. Projects are saved in this browser (localStorage); use **Export JSON** to back them up or move them to another device. Videos are not stored, so re-attach the video when you reopen a project.
 
 ## Publish on GitHub Pages
