@@ -283,6 +283,24 @@
     outline:none;
     border-bottom:1px solid var(--accent-dim);
   }
+  .roster-row .memo-btn{flex-shrink:0;padding:4px 8px;font-size:11px;white-space:nowrap;}
+  /* ---------- one dancer's memo ---------- */
+  .memo-dialog{
+    width:min(720px, calc(100vw - 24px));
+    max-height:calc(100dvh - 24px);
+    padding:14px;
+    background:var(--panel);
+    color:var(--text);
+    border:1px solid var(--line);
+    border-radius:var(--radius);
+  }
+  .memo-dialog[open]{display:flex;flex-direction:column;gap:12px;}
+  .memo-dialog::backdrop{background:rgba(0,0,0,0.6);}
+  .memo-view{flex:1;min-height:0;overflow-y:auto;border-radius:6px;}
+  .memo-view img{width:100%;display:block;}
+  .memo-actions{display:flex;flex-wrap:wrap;gap:8px;}
+  .memo-actions #memoCloseBtn{margin-left:auto;}
+  .memo-maps{display:flex;align-items:center;gap:6px;font-size:13px;color:var(--text-dim);cursor:pointer;}
   .add-dancer{
     width:100%;
     justify-content:center;
@@ -933,6 +951,16 @@
     </div>
     <div class="filmstrip-track" id="filmstripTrack"></div>
   </footer>
+
+  <dialog class="memo-dialog" id="memoDialog">
+    <div class="memo-view"><img id="memoImg" alt=""></div>
+    <div class="memo-actions">
+      <label class="memo-maps"><input type="checkbox" id="memoMapsChk" checked> Show maps</label>
+      <button class="primary" id="memoCopyBtn" type="button"></button>
+      <button class="ghost" id="memoSaveBtn" type="button">↓ Save as image</button>
+      <button class="ghost" id="memoCloseBtn" type="button">Close</button>
+    </div>
+  </dialog>
 </div>
 
 <script>
@@ -995,6 +1023,26 @@
     '+ Add dancer': '+ ダンサーを追加',
     'Positions are saved per formation. New dancers are added to every formation automatically.': '立ち位置はフォーメーションごとに保存されます。追加したダンサーは、すべてのフォーメーションに自動で入ります。',
     'Remove dancer': 'ダンサーを削除',
+    // one dancer's memo (left and right as seen from the audience)
+    'Memo': 'メモ',
+    'Write out this dancer\'s moves, e.g. for someone who missed practice': 'この人の動きだけを書き出す（休んだ人用）',
+    '{0} — moves': '{0}の動き',
+    'Tempo {0} · left / right as seen from the audience · row 1 is nearest the audience · center mark = 0, 1 square = 1': 'テンポ{0} ・ 左右は客席から見た向き ・ 客席側が1列目 ・ バミリはヘソが0、1マスで1',
+    'Mark: 0 (center)': 'バミリ：0（ヘソ）',
+    'Mark: {0} {1}': 'バミリ：{0}{1}',
+    'Start': 'スタート',
+    '{0} (after {1} counts)': '{0}（{1}カウント後）',
+    'Row {0}': '{0}列目',
+    'Show maps': '図を付ける',
+    'right': '右',
+    'left': '左',
+    'Right side: {0}': '右隣：{0}',
+    'Left side: {0}': '左隣：{0}',
+    'Copy text': '文字をコピー',
+    'Copied': 'コピーしました',
+    'Could not copy the text. Please save it as an image instead.': '文字をコピーできませんでした。画像で保存してください。',
+    '↓ Save as image': '↓ 画像で保存',
+    'Close': '閉じる',
     // timeline
     'Timeline': 'タイムライン',
     'Play / pause (Space)': '再生 / 停止（スペースキー）',
@@ -1563,6 +1611,8 @@
     svg.appendChild(svgEl('line',{x1:STAGE_W/2,y1:0,x2:STAGE_W/2,y2:STAGE_H,stroke:'var(--floor-line-strong)','stroke-width':1,'stroke-dasharray':'2 6'}));
     // proscenium arc hint (downstage edge)
     svg.appendChild(svgEl('line',{x1:0,y1:14,x2:STAGE_W,y2:14,stroke:'var(--floor-line-strong)','stroke-width':2}));
+    // ヘソ: the center mark on the front edge, spike mark 0
+    svg.appendChild(svgEl('path',{d:'M'+(STAGE_W/2-14)+' 14 L'+(STAGE_W/2+14)+' 14 L'+(STAGE_W/2)+' 38 Z',fill:'var(--text-dim)'}));
 
     var positions = (state.inMotion && state.displayPositions) ? state.displayPositions : activeFormation().positions;
 
@@ -1659,6 +1709,12 @@
         scheduleSave();
       });
 
+      var memoBtn = document.createElement('button');
+      memoBtn.className = 'ghost memo-btn';
+      memoBtn.textContent = t('Memo');
+      memoBtn.title = t('Write out this dancer\'s moves, e.g. for someone who missed practice');
+      memoBtn.addEventListener('click', function(){ openMemo(d); });
+
       var delBtn = document.createElement('button');
       delBtn.className = 'icon danger';
       delBtn.title = t('Remove dancer');
@@ -1673,10 +1729,173 @@
 
       row.appendChild(swatch);
       row.appendChild(nameInput);
+      row.appendChild(memoBtn);
       row.appendChild(delBtn);
       rosterList.appendChild(row);
     });
   }
+
+  /* ---------------- one dancer's memo (for someone who missed practice) ---------------- */
+  var ROW_GAP = 30;   // dancers this close front-to-back count as one row
+  var STILL = 12;     // smaller shifts than this are not worth telling anyone about
+  var memoDialog = document.getElementById('memoDialog');
+  var memoImg = document.getElementById('memoImg');
+  var memoCopyBtn = document.getElementById('memoCopyBtn');
+  var memoMapsChk = document.getElementById('memoMapsChk');
+  var memoDancer = null, memoCanvas = null;
+
+  // Rows from the audience back; inside a row, from the audience's right. The audience is at the
+  // top of the stage looking down, so their right is the left of the screen.
+  function rowsOf(f){
+    var all = state.dancers.filter(function(d){ return f.positions[d.id]; }).map(function(d){
+      return {d:d, x:f.positions[d.id].x, y:f.positions[d.id].y};
+    }).sort(function(a,b){ return a.y-b.y; });
+    var rows = [];
+    all.forEach(function(p){
+      var row = rows[rows.length-1];
+      if (row && p.y - row[0].y <= ROW_GAP) row.push(p); else rows.push([p]);
+    });
+    rows.forEach(function(row){ row.sort(function(a,b){ return a.x-b.x; }); });
+    return rows;
+  }
+  function politeName(d){
+    var name = d.name || '?';
+    return lang === 'ja' && !/(さん|ちゃん|くん|君|様|先生)$/.test(name) ? name + 'さん' : name;
+  }
+  function placeLines(f, d){
+    var lines = [];
+    rowsOf(f).forEach(function(row, ri){
+      row.forEach(function(p, i){
+        if (p.d !== d) return;
+        var place = t('Row {0}', ri+1);
+        lines.push(place + '・' + markOf(p.x));
+        var near = [];
+        if (row[i-1]) near.push(t('Right side: {0}', politeName(row[i-1].d)));
+        if (row[i+1]) near.push(t('Left side: {0}', politeName(row[i+1].d)));
+        if (near.length) lines.push(near.join(' / '));
+      });
+    });
+    return lines;
+  }
+  // Spike marks along the front edge: the ヘソ (center) is 0, one square is 1, in quarters.
+  function markOf(x){
+    var n = Math.round(Math.abs(x - STAGE_W/2)/GRID_UNIT*4)/4;
+    return n === 0 ? t('Mark: 0 (center)') : t('Mark: {0} {1}', t(x < STAGE_W/2 ? 'right' : 'left'), n);
+  }
+  function memoSteps(d){
+    var segs = layoutSegs();
+    return segs.map(function(seg, i){
+      var to = seg.f.positions[d.id], prev = i ? segs[i-1].f : null;
+      var from = prev && prev.positions[d.id];
+      var when = i ? t('{0} (after {1} counts)', fmtTime(seg.start).replace(/\.00$/, ''), formatCounts(prev.duration*state.bpm/60)) : t('Start');
+      return {f:seg.f, from:from || null, to:to, head:when + '  ' + seg.f.name,
+              lines:placeLines(seg.f, d)};
+    });
+  }
+  function memoTitle(d){ return t('{0} — moves', politeName(d)); }
+  function memoNote(){ return t('Tempo {0} · left / right as seen from the audience · row 1 is nearest the audience · center mark = 0, 1 square = 1', state.bpm); }
+  function memoText(d){
+    return [memoTitle(d), memoNote()].concat(memoSteps(d).map(function(s){
+      return '\n' + s.head + '\n' + s.lines.join('\n');
+    })).join('\n');
+  }
+
+  function drawMemoMap(ctx, d, step, x, y, w){
+    var k = w/STAGE_W, h = STAGE_H*k;
+    ctx.save();
+    ctx.translate(x, y);
+    ctx.beginPath(); ctx.rect(0, 0, w, h); ctx.clip();
+    ctx.fillStyle = '#F4F3EF'; ctx.fillRect(0, 0, w, h);
+    ctx.strokeStyle = '#E1DED7'; ctx.lineWidth = 1;
+    for (var gx=0; gx<=STAGE_W; gx+=GRID_UNIT){ ctx.beginPath(); ctx.moveTo(gx*k,0); ctx.lineTo(gx*k,h); ctx.stroke(); }
+    for (var gy=0; gy<=STAGE_H; gy+=GRID_UNIT){ ctx.beginPath(); ctx.moveTo(0,gy*k); ctx.lineTo(w,gy*k); ctx.stroke(); }
+    ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+    ctx.fillStyle = '#8A857D'; ctx.font = '600 15px Inter, ' + JP_FONTS + ', sans-serif';
+    ctx.fillText(t('AUDIENCE'), w/2, 14);
+    ctx.beginPath(); ctx.moveTo(w/2-7, 26); ctx.lineTo(w/2+7, 26); ctx.lineTo(w/2, 37); ctx.closePath(); ctx.fill();
+    function dot(p, r, color){ ctx.beginPath(); ctx.arc(p.x*k, p.y*k, r, 0, Math.PI*2); ctx.fillStyle = color; ctx.fill(); }
+    state.dancers.forEach(function(o){
+      var p = step.f.positions[o.id];
+      if (!p || o === d) return;
+      dot(p, 11, '#CFCBC2');
+      ctx.fillStyle = '#5E5A53'; ctx.font = '600 11px Inter, ' + JP_FONTS + ', sans-serif';
+      ctx.fillText((o.name||'').slice(0,2), p.x*k, p.y*k+1);
+    });
+    if (step.to){
+      if (step.from && Math.abs(step.to.x-step.from.x) + Math.abs(step.to.y-step.from.y) >= STILL){
+        ctx.strokeStyle = '#17161A'; ctx.lineWidth = 2.5; ctx.setLineDash([6,5]);
+        ctx.beginPath(); ctx.moveTo(step.from.x*k, step.from.y*k); ctx.lineTo(step.to.x*k, step.to.y*k); ctx.stroke();
+        ctx.setLineDash([]);
+        ctx.beginPath(); ctx.arc(step.from.x*k, step.from.y*k, 6, 0, Math.PI*2);
+        ctx.fillStyle = '#FFFFFF'; ctx.fill(); ctx.stroke();
+      }
+      dot(step.to, 17, '#17161A'); dot(step.to, 14, d.color);
+      ctx.fillStyle = '#1A1A1A'; ctx.font = '700 14px Inter, ' + JP_FONTS + ', sans-serif';
+      ctx.fillText((d.name||'').slice(0,2), step.to.x*k, step.to.y*k+1);
+    }
+    ctx.restore();
+  }
+  function drawMemo(d){
+    var maps = memoMapsChk.checked;
+    var W = maps ? 1080 : 720, PADX = 40, MAP_W = 400, MAP_H = MAP_W*STAGE_H/STAGE_W, HEAD = 130;
+    var steps = memoSteps(d), tops = [], H = HEAD;
+    steps.forEach(function(s){ tops.push(H); H += maps ? MAP_H + 36 : 60 + s.lines.length*44; });
+    H += 10;
+    var scale = Math.min(1, 16000/H, Math.sqrt(16000000/(W*H)));   // phones refuse larger canvases
+    var canvas = document.createElement('canvas');
+    canvas.width = Math.round(W*scale); canvas.height = Math.round(H*scale);
+    var ctx = canvas.getContext('2d');
+    ctx.scale(scale, scale);
+    ctx.fillStyle = '#FFFFFF'; ctx.fillRect(0, 0, W, H);
+    // draws one line, shrinking it when it is too long for the space
+    function line(text, x, y, size, weight, color, maxW){
+      ctx.font = weight + ' ' + size + 'px Inter, ' + JP_FONTS + ', sans-serif';
+      ctx.fillStyle = color; ctx.textAlign = 'left'; ctx.textBaseline = 'alphabetic';
+      ctx.fillText(text, x, y, maxW);
+    }
+    line(memoTitle(d), PADX, 62, 40, 700, '#17161A', W-PADX*2);
+    line(memoNote(), PADX, 102, 21, 500, '#6B6870', W-PADX*2);
+    steps.forEach(function(s, i){
+      var y = tops[i], x = maps ? PADX + MAP_W + 32 : PADX, maxW = W - x - PADX;
+      if (maps) drawMemoMap(ctx, d, s, PADX, y, MAP_W);
+      else if (i) { ctx.fillStyle = '#E1DED7'; ctx.fillRect(PADX, y, W-PADX*2, 1); }
+      line(s.head, x, y+34, 25, 700, '#A86A12', maxW);
+      s.lines.forEach(function(text, n){ line(text, x, y+(maps ? 86 : 80)+n*44, 28, 600, '#17161A', maxW); });
+    });
+    return canvas;
+  }
+
+  function openMemo(d){
+    if (exporter) return;
+    if (state.isPlaying) stopPlayback();
+    memoDancer = d;
+    renderMemo();
+    memoCopyBtn.textContent = t('Copy text');
+    memoDialog.showModal();
+    memoImg.parentNode.scrollTop = 0;
+  }
+  function renderMemo(){
+    memoCanvas = drawMemo(memoDancer);
+    memoImg.src = memoCanvas.toDataURL('image/png');
+    memoImg.alt = memoText(memoDancer);
+  }
+  memoMapsChk.addEventListener('change', renderMemo);
+  memoCopyBtn.addEventListener('click', function(){
+    var done = navigator.clipboard ? navigator.clipboard.writeText(memoText(memoDancer)) : Promise.reject();
+    done.then(function(){ memoCopyBtn.textContent = t('Copied'); })
+        .catch(function(){ window.alert(t('Could not copy the text. Please save it as an image instead.')); });
+  });
+  document.getElementById('memoSaveBtn').addEventListener('click', function(){
+    memoCanvas.toBlob(function(blob){
+      var url = URL.createObjectURL(blob);
+      var a = document.createElement('a');
+      a.href = url;
+      a.download = sanitizeFilename(memoTitle(memoDancer)) + '.png';
+      document.body.appendChild(a); a.click(); document.body.removeChild(a);
+      setTimeout(function(){ URL.revokeObjectURL(url); }, 1000);
+    }, 'image/png');
+  });
+  document.getElementById('memoCloseBtn').addEventListener('click', function(){ memoDialog.close(); });
 
   function addDancer(){
     if (state.dancers.length >= 24) return;
@@ -2873,6 +3092,7 @@
   document.getElementById('addDancerBtn').addEventListener('click', addDancer);
   saveNowBtn.addEventListener('click', saveNow);
   window.addEventListener('keydown', function(ev){
+    if (memoDialog.open) return;
     var mod = ev.metaKey || ev.ctrlKey;
     if (mod && (ev.key==='s' || ev.key==='S')){
       ev.preventDefault();
