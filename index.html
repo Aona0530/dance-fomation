@@ -2749,6 +2749,7 @@
     setPlayingUI(true);
     seekVideo(state.time);
     if (videoDur > 0 && state.time < videoDur - 0.03){
+      resumeSound();
       var pr = videoEl.play();
       if (pr && pr.catch) pr.catch(function(){ /* falls back to the clock below */ });
     }
@@ -2875,6 +2876,28 @@
     drawStageOn(ctx, 0, ex.H1, ex.W, ex.H2, positionsAt(state.time), f.name, state.time);
   }
 
+  // The video's sound, routed through Web Audio so it can be recorded.
+  // (videoEl.captureStream() loses its audio track once the video has played to the end, and Safari has no captureStream.)
+  // An element can be routed only once, and from then on it is heard through this context, so playback resumes it too.
+  var soundGraph = null;
+  function videoSound(){
+    if (!soundGraph){
+      var AC = window.AudioContext || window.webkitAudioContext;
+      if (!AC) return null;
+      try{
+        var ctx = new AC();
+        var src = ctx.createMediaElementSource(videoEl);
+        src.connect(ctx.destination);
+        soundGraph = {ctx:ctx, src:src};
+      }catch(e){ console.error('no sound in export', e); return null; }
+    }
+    resumeSound();
+    return soundGraph;
+  }
+  function resumeSound(){
+    if (soundGraph && soundGraph.ctx.state !== 'running') soundGraph.ctx.resume().catch(function(){ /* needs a click first */ });
+  }
+
   function exportVideo(){
     if (exporter || !(videoDur > 0)) return;
     if (typeof MediaRecorder === 'undefined' || !HTMLCanvasElement.prototype.captureStream){
@@ -2902,20 +2925,25 @@
     var canvas = document.createElement('canvas');
     canvas.width = W; canvas.height = H1 + H2;
     var stream = canvas.captureStream(30);
-    var cap = videoEl.captureStream || videoEl.mozCaptureStream;
-    if (cap){
-      try{ cap.call(videoEl).getAudioTracks().forEach(function(t){ stream.addTrack(t); }); }catch(e){ /* video only */ }
+    var sound = videoSound(), soundOut = null;
+    if (sound){
+      soundOut = sound.ctx.createMediaStreamDestination();
+      sound.src.connect(soundOut);
+      stream.addTrack(soundOut.stream.getAudioTracks()[0]);
     }
+    function releaseSound(){ if (soundOut){ sound.src.disconnect(soundOut); soundOut = null; } }
     var rec;
     try{
       rec = new MediaRecorder(stream, {mimeType: pick[0], videoBitsPerSecond: 6000000});
     }catch(e){
+      releaseSound();
       showVideoMsg('Could not start recording: {0}', true, e.message);
       return;
     }
     var ex = {canvas:canvas, ctx:canvas.getContext('2d'), rec:rec, chunks:[], W:W, H:W && (H1+H2), H1:H1, H2:H2, ext:pick[1], mime:pick[0].split(';')[0]};
     rec.ondataavailable = function(e){ if (e.data && e.data.size) ex.chunks.push(e.data); };
     rec.onstop = function(){
+      releaseSound();
       var blob = new Blob(ex.chunks, {type: ex.mime});
       var url = URL.createObjectURL(blob);
       var a = document.createElement('a');
